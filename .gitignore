@@ -1,0 +1,5 @@
+tools/
+*.exe
+*.ico
+*.res
+duskswitch.ini
