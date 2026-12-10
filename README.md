@@ -16,16 +16,17 @@ Win32, about 80 KB, with no installer and no dependencies. It lives in the notif
 ## Usage
 
 Run `duskswitch.exe`, pick a mode and press "Save and apply". Closing the window keeps it running in the
-tray; right-click the tray icon and choose "Exit" to quit.
+tray; right-click the tray icon and choose "Exit" to quit. The "?" button and "About" in the tray menu
+summarize what follows.
 
-The schedule only works while duskswitch is running, so tick "Start with Windows". This adds
+Automatic switching only works while duskswitch is running, so tick "Start with Windows". This adds
 `duskswitch.exe /tray` to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; if you move the executable,
 start it once from its new place and the entry follows it. Idle, it uses about 2 MB of private memory.
 
 Settings are stored in `duskswitch.ini`, next to the executable, so keep it in a folder you can write to.
 
-When the schedule switches the theme you can still switch it by hand; the schedule acts again at the next
-sunrise, sunset or fixed time.
+You can still switch by hand while automatic switching is on; it acts again at the next sunrise, sunset or
+fixed time.
 
 ## Building
 

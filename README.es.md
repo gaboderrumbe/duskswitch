@@ -16,17 +16,19 @@ sin instalador ni dependencias, que vive en la bandeja del sistema.
 ## Uso
 
 Abre `duskswitch.exe`, elige un modo y pulsa "Guardar y aplicar". Al cerrar la ventana sigue funcionando en
-la bandeja; para salir del todo, clic derecho en el icono y "Salir".
+la bandeja; para salir del todo, clic derecho en el icono y "Salir". El botón "?" y "Acerca de" en el menú
+de la bandeja resumen lo que sigue.
 
-El horario solo funciona mientras duskswitch está abierto, así que marca "Iniciar con Windows". Eso añade
-`duskswitch.exe /tray` a `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; si mueves el ejecutable,
-ábrelo una vez desde su nuevo lugar y la entrada se actualiza. En reposo usa unos 2 MB de memoria privada.
+El cambio automático solo funciona mientras duskswitch está abierto, así que marca "Iniciar con Windows".
+Eso añade `duskswitch.exe /tray` a `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; si mueves el
+ejecutable, ábrelo una vez desde su nuevo lugar y la entrada se actualiza. En reposo usa unos 2 MB de
+memoria privada.
 
 La configuración se guarda en `duskswitch.ini`, junto al ejecutable, así que ponlo en una carpeta donde se
 pueda escribir.
 
-Puedes alternar a mano aunque haya un horario activo; el horario vuelve a actuar en el siguiente amanecer,
-atardecer u hora fija.
+Puedes alternar a mano aunque el cambio automático esté activo; este vuelve a actuar en el siguiente
+amanecer, atardecer u hora fija.
 
 Para compilarlo, consulta el [README en inglés](README.md#building).
 

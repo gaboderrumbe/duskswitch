@@ -16,6 +16,7 @@
 #include "lang.h"
 
 #define APP L"DuskSwitch"
+#define VERSION L"1.0"
 #define THEME_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"
 #define RUN_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 #define WM_TRAY (WM_APP + 1)
@@ -25,7 +26,7 @@
 
 enum {
     ID_MANUAL = 100, ID_FIXED, ID_SUN, ID_LIGHT_AT, ID_DARK_AT, ID_CITY, ID_LAT, ID_LON,
-    ID_STARTUP, ID_SWITCH, ID_SAVE, ID_STATUS, ID_SETTINGS, ID_EXIT
+    ID_STARTUP, ID_ABOUT, ID_SWITCH, ID_SAVE, ID_STATUS, ID_SETTINGS, ID_EXIT
 };
 
 static HWND window;
@@ -265,6 +266,13 @@ static void autocomplete(HWND combo)
     typed_before = n;
 }
 
+static void about(void)
+{
+    WCHAR s[1024];
+    swprintf(s, 1024, L"%ls\n\nhttps://github.com/gaboderrumbe/duskswitch", tr(S_ABOUT));
+    MessageBoxW(window, s, APP L" " VERSION, MB_ICONINFORMATION);
+}
+
 /* ---------- window ---------- */
 
 static int px(int v)
@@ -318,7 +326,8 @@ static void add_controls(void)
         SetDlgItemTextW(window, ID_LON, s);
     }
 
-    add(L"BUTTON", tr(S_STARTUP), BS_AUTOCHECKBOX | WS_TABSTOP | WS_GROUP, 12, 192, 320, 22, ID_STARTUP);
+    add(L"BUTTON", tr(S_STARTUP), BS_AUTOCHECKBOX | WS_TABSTOP | WS_GROUP, 12, 192, 286, 22, ID_STARTUP);
+    add(L"BUTTON", L"?", WS_TABSTOP, 306, 191, 26, 24, ID_ABOUT);
     add(L"STATIC", L"", 0, 12, 222, 320, 40, ID_STATUS);
     add(L"BUTTON", tr(S_SWITCH), WS_TABSTOP | WS_GROUP, 12, 270, 150, 30, ID_SWITCH);
     add(L"BUTTON", tr(S_SAVE), BS_DEFPUSHBUTTON | WS_TABSTOP, 182, 270, 150, 30, ID_SAVE);
@@ -387,6 +396,7 @@ static void tray_menu(void)
     HMENU m = CreatePopupMenu();
     AppendMenuW(m, MF_STRING, ID_SWITCH, tr(S_MENU_SWITCH));
     AppendMenuW(m, MF_STRING, ID_SETTINGS, tr(S_MENU_SETTINGS));
+    AppendMenuW(m, MF_STRING, ID_ABOUT, tr(S_MENU_ABOUT));
     AppendMenuW(m, MF_SEPARATOR, 0, NULL);
     AppendMenuW(m, MF_STRING, ID_EXIT, tr(S_MENU_EXIT));
     GetCursorPos(&p);
@@ -417,6 +427,7 @@ static LRESULT CALLBACK window_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
              * so Windows would not clear the other options by itself */
             CheckRadioButton(w, ID_MANUAL, ID_SUN, LOWORD(wp));
             break;
+        case ID_ABOUT:    about(); break;
         case ID_SWITCH:   set_theme(!is_light()); break;
         case ID_SAVE:
         case IDOK:        save(); break;
