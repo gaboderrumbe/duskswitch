@@ -410,6 +410,13 @@ static LRESULT CALLBACK window_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
             else if (HIWORD(wp) == CBN_SELCHANGE)
                 show_city((HWND)lp, (int)SendMessageW((HWND)lp, CB_GETCURSEL, 0, 0));
             break;
+        case ID_MANUAL:
+        case ID_FIXED:
+        case ID_SUN:
+            /* the labels and fields between the options start their own groups,
+             * so Windows would not clear the other options by itself */
+            CheckRadioButton(w, ID_MANUAL, ID_SUN, LOWORD(wp));
+            break;
         case ID_SWITCH:   set_theme(!is_light()); break;
         case ID_SAVE:
         case IDOK:        save(); break;
