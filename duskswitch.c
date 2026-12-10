@@ -43,6 +43,7 @@ static double lat, lon;
 static int have_place;
 static int wanted_before = -1; /* the schedule only acts on transitions */
 static int typed_before;       /* for city autocompletion */
+static int alias_hit = -1;
 
 /* ---------- theme ---------- */
 
@@ -226,11 +227,8 @@ static void update_icons(void)
 
 /* ---------- cities ---------- */
 
-static void show_city(HWND combo, int item)
+static void show_coords(int i)
 {
-    LRESULT i = SendMessageW(combo, CB_GETITEMDATA, item, 0);
-    if (i < 0 || (size_t)i >= CITY_COUNT)
-        return;
     WCHAR s[32];
     swprintf(s, 32, L"%.2f", cities[i].lat);
     SetDlgItemTextW(window, ID_LAT, s);
@@ -238,34 +236,92 @@ static void show_city(HWND combo, int item)
     SetDlgItemTextW(window, ID_LON, s);
 }
 
-static int has_prefix(const WCHAR *typed, int n, const WCHAR *name)
+static void show_city(HWND combo, int item)
 {
-    return lstrlenW(name) >= n &&
-           CompareStringEx(LOCALE_NAME_USER_DEFAULT, NORM_IGNORECASE | NORM_IGNORENONSPACE,
-                           typed, n, name, n, NULL, NULL, 0) == CSTR_EQUAL;
+    LRESULT i = SendMessageW(combo, CB_GETITEMDATA, item, 0);
+    if (i >= 0 && (size_t)i < CITY_COUNT)
+        show_coords((int)i);
 }
 
-/* Completes the name while typing, ignoring case and accents; does not complete when deleting. */
+static WCHAR shown[CITY_COUNT][80]; /* "City, Country" in the interface language */
+
+static void name_cities(void)
+{
+    for (int i = 0; i < (int)CITY_COUNT; i++) {
+        city_name(i, lang, shown[i], 80);
+        int n = lstrlenW(shown[i]);
+        if (cities[i].country != C_NONE)
+            swprintf(shown[i] + n, 80 - n, L", %ls", countries[cities[i].country][lang]);
+    }
+}
+
+/* Does name start with the n characters typed, ignoring case and accents? */
+static int has_prefix(const WCHAR *typed, int n, const WCHAR *name, int len)
+{
+    return len >= n && CompareStringEx(LOCALE_NAME_USER_DEFAULT, NORM_IGNORECASE | NORM_IGNORENONSPACE,
+                                       typed, n, name, n, NULL, NULL, 0) == CSTR_EQUAL;
+}
+
+/* Does the typed text start any name of city i, in any language? */
+static int any_name_prefix(const WCHAR *typed, int n, int i)
+{
+    const WCHAR *p = cities[i].names;
+    if (has_prefix(typed, n, cities[i].name, lstrlenW(cities[i].name)))
+        return 1;
+    while (p && *p) {
+        const WCHAR *end = wcschr(p, L'|');
+        int len = end ? (int)(end - p) : lstrlenW(p);
+        if (len > 3 && has_prefix(typed, n, p + 3, len - 3))
+            return 1;
+        p = end ? end + 1 : NULL;
+    }
+    return 0;
+}
+
+static int sorts_before(int a, int b)
+{
+    return b < 0 || CompareStringEx(LOCALE_NAME_USER_DEFAULT, NORM_IGNORECASE, shown[a], -1,
+                                    shown[b], -1, NULL, NULL, 0) == CSTR_LESS_THAN;
+}
+
+/* Completes the name while typing, ignoring case and accents; does not complete when deleting.
+ * A match on a name in another language ("Munich" for Múnich) fills the coordinates now and
+ * the name when the field loses focus, so typing is not interrupted. */
 static void autocomplete(HWND combo)
 {
     WCHAR t[128];
-    int n = GetWindowTextW(combo, t, 128), best = -1;
+    int n = GetWindowTextW(combo, t, 128), best = -1, other = -1;
+    alias_hit = -1;
     if (n > typed_before) {
-        for (int i = 0; i < (int)CITY_COUNT; i++)
-            if (has_prefix(t, n, cities[i].name) &&
-                (best < 0 || CompareStringEx(LOCALE_NAME_USER_DEFAULT, NORM_IGNORECASE, cities[i].name, -1,
-                                             cities[best].name, -1, NULL, NULL, 0) == CSTR_LESS_THAN))
-                best = i;
+        for (int i = 0; i < (int)CITY_COUNT; i++) {
+            if (has_prefix(t, n, shown[i], lstrlenW(shown[i]))) {
+                if (sorts_before(i, best))
+                    best = i;
+            } else if (any_name_prefix(t, n, i) && sorts_before(i, other)) {
+                other = i;
+            }
+        }
         if (best >= 0) {
-            LRESULT item = SendMessageW(combo, CB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)cities[best].name);
+            LRESULT item = SendMessageW(combo, CB_FINDSTRINGEXACT, (WPARAM)-1, (LPARAM)shown[best]);
             SendMessageW(combo, CB_SETCURSEL, item, 0);
             SendMessageW(combo, CB_SETEDITSEL, 0, MAKELPARAM(n, -1));
-            show_city(combo, (int)item);
+            show_coords(best);
+        } else if (other >= 0) {
+            show_coords(other);
+            alias_hit = other;
         }
     }
     typed_before = n;
 }
 
+static void finish_city(HWND combo)
+{
+    if (alias_hit < 0)
+        return;
+    SetWindowTextW(combo, shown[alias_hit]);
+    typed_before = lstrlenW(shown[alias_hit]);
+    alias_hit = -1;
+}
 static void about(void)
 {
     WCHAR s[1024];
@@ -307,8 +363,9 @@ static void add_controls(void)
     add(L"STATIC", tr(S_CITY), WS_GROUP, 32, 126, 58, 20, -1);
     HWND combo = add(L"COMBOBOX", L"", CBS_DROPDOWN | CBS_SORT | CBS_AUTOHSCROLL | WS_VSCROLL | WS_TABSTOP,
                      92, 123, 240, 240, ID_CITY);
+    name_cities();
     for (size_t i = 0; i < CITY_COUNT; i++) {
-        LRESULT k = SendMessageW(combo, CB_ADDSTRING, 0, (LPARAM)cities[i].name);
+        LRESULT k = SendMessageW(combo, CB_ADDSTRING, 0, (LPARAM)shown[i]);
         SendMessageW(combo, CB_SETITEMDATA, k, (LPARAM)i);
     }
     GetPrivateProfileStringW(L"duskswitch", L"city", L"", s, 128, ini);
@@ -419,6 +476,8 @@ static LRESULT CALLBACK window_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
                 autocomplete((HWND)lp);
             else if (HIWORD(wp) == CBN_SELCHANGE)
                 show_city((HWND)lp, (int)SendMessageW((HWND)lp, CB_GETCURSEL, 0, 0));
+            else if (HIWORD(wp) == CBN_KILLFOCUS)
+                finish_city((HWND)lp);
             break;
         case ID_MANUAL:
         case ID_FIXED:

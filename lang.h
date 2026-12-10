@@ -13,6 +13,7 @@ enum {
 
 static const WORD lang_codes[] = { LANG_ENGLISH, LANG_SPANISH, LANG_PORTUGUESE, LANG_FRENCH, LANG_GERMAN, LANG_ITALIAN };
 #define LANG_COUNT (sizeof lang_codes / sizeof lang_codes[0])
+static const wchar_t *const lang_tags[LANG_COUNT] = { L"en", L"es", L"pt", L"fr", L"de", L"it" };
 
 static const wchar_t *const text[S_COUNT][LANG_COUNT] = {
     [S_MANUAL] = { L"Manual", L"Manual", L"Manual", L"Manuel", L"Manuell", L"Manuale" },
