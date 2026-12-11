@@ -33,10 +33,8 @@ static const wchar_t *const text[S_COUNT][LANG_COUNT] = {
                    L"Jetzt umschalten", L"Alterna ora" },
     [S_SAVE] = { L"Save and apply", L"Guardar y aplicar", L"Salvar e aplicar", L"Enregistrer et appliquer",
                  L"Speichern und anwenden", L"Salva e applica" },
-    [S_STATUS] = { L"Current theme: %ls.  Shortcut: Ctrl+Alt+T", L"Tema actual: %ls.  Atajo: Ctrl+Alt+T",
-                   L"Tema atual: %ls.  Atalho: Ctrl+Alt+T", L"Thème actuel : %ls.  Raccourci : Ctrl+Alt+T",
-                   L"Aktuelles Design: %ls.  Tastenkürzel: Strg+Alt+T",
-                   L"Tema attuale: %ls.  Scorciatoia: Ctrl+Alt+T" },
+    [S_STATUS] = { L"Current theme: %ls.", L"Tema actual: %ls.", L"Tema atual: %ls.", L"Thème actuel : %ls.",
+                   L"Aktuelles Design: %ls.", L"Tema attuale: %ls." },
     [S_LIGHT] = { L"light", L"claro", L"claro", L"clair", L"hell", L"chiaro" },
     [S_DARK] = { L"dark", L"oscuro", L"escuro", L"sombre", L"dunkel", L"scuro" },
     [S_TODAY] = { L"Today: sunrise %02d:%02d, sunset %02d:%02d.", L"Hoy: amanece %02d:%02d, atardece %02d:%02d.",
@@ -59,45 +57,39 @@ static const wchar_t *const text[S_COUNT][LANG_COUNT] = {
         L"\x2022 Automatic switching only works while DuskSwitch is running in the notification area, so starting it "
         L"with Windows is recommended. It uses about 2 MB of memory.\n"
         L"\x2022 Sunrise and sunset are computed on this computer. DuskSwitch sends nothing over the network.\n"
-        L"\x2022 Settings are saved in duskswitch.ini, next to the program.\n"
-        L"\x2022 Ctrl+Alt+T switches the theme at any time.\n\n"
+        L"\x2022 Settings are saved in duskswitch.ini, next to the program.\n\n"
         L"MIT license",
         L"Alterna Windows entre el modo claro y el oscuro.\n\n"
         L"\x2022 El cambio automático solo funciona mientras DuskSwitch está abierto en la bandeja, así que conviene "
         L"iniciarlo con Windows. Usa unos 2 MB de memoria.\n"
         L"\x2022 El amanecer y el atardecer se calculan en este equipo. DuskSwitch no envía nada por la red.\n"
-        L"\x2022 La configuración se guarda en duskswitch.ini, junto al programa.\n"
-        L"\x2022 Ctrl+Alt+T alterna el tema en cualquier momento.\n\n"
+        L"\x2022 La configuración se guarda en duskswitch.ini, junto al programa.\n\n"
         L"Licencia MIT",
         L"Alterna o Windows entre o modo claro e o escuro.\n\n"
         L"\x2022 A troca automática só funciona enquanto o DuskSwitch está aberto na bandeja, por isso é recomendável "
         L"iniciá-lo com o Windows. Usa cerca de 2 MB de memória.\n"
         L"\x2022 O nascer e o pôr do sol são calculados neste computador. O DuskSwitch não envia nada pela rede.\n"
-        L"\x2022 As configurações ficam em duskswitch.ini, junto ao programa.\n"
-        L"\x2022 Ctrl+Alt+T alterna o tema a qualquer momento.\n\n"
+        L"\x2022 As configurações ficam em duskswitch.ini, junto ao programa.\n\n"
         L"Licença MIT",
         L"Bascule Windows entre le mode clair et le mode sombre.\n\n"
         L"\x2022 Le changement automatique ne fonctionne que si DuskSwitch est ouvert dans la zone de notification ; il est donc "
         L"conseillé de le démarrer avec Windows. Il utilise environ 2 Mo de mémoire.\n"
         L"\x2022 Le lever et le coucher du soleil sont calculés sur cet ordinateur. DuskSwitch n'envoie rien "
         L"sur le réseau.\n"
-        L"\x2022 Les paramètres sont enregistrés dans duskswitch.ini, à côté du programme.\n"
-        L"\x2022 Ctrl+Alt+T bascule le thème à tout moment.\n\n"
+        L"\x2022 Les paramètres sont enregistrés dans duskswitch.ini, à côté du programme.\n\n"
         L"Licence MIT",
         L"Schaltet Windows zwischen hellem und dunklem Modus um.\n\n"
         L"\x2022 Die automatische Umschaltung funktioniert nur, solange DuskSwitch im Infobereich läuft; daher empfiehlt es sich, "
         L"es mit Windows zu starten. Es belegt etwa 2 MB Arbeitsspeicher.\n"
         L"\x2022 Sonnenauf- und -untergang werden auf diesem Computer berechnet. DuskSwitch sendet nichts über "
         L"das Netzwerk.\n"
-        L"\x2022 Die Einstellungen werden in duskswitch.ini neben dem Programm gespeichert.\n"
-        L"\x2022 Strg+Alt+T schaltet das Design jederzeit um.\n\n"
+        L"\x2022 Die Einstellungen werden in duskswitch.ini neben dem Programm gespeichert.\n\n"
         L"MIT-Lizenz",
         L"Alterna Windows tra la modalità chiara e quella scura.\n\n"
         L"\x2022 Il cambio automatico funziona solo mentre DuskSwitch è aperto nell'area di notifica, quindi è consigliabile "
         L"avviarlo con Windows. Usa circa 2 MB di memoria.\n"
         L"\x2022 L'alba e il tramonto vengono calcolati su questo computer. DuskSwitch non invia nulla in rete.\n"
-        L"\x2022 Le impostazioni vengono salvate in duskswitch.ini, accanto al programma.\n"
-        L"\x2022 Ctrl+Alt+T alterna il tema in qualsiasi momento.\n\n"
+        L"\x2022 Le impostazioni vengono salvate in duskswitch.ini, accanto al programma.\n\n"
         L"Licenza MIT" },
     [S_MENU_EXIT] = { L"Exit", L"Salir", L"Sair", L"Quitter", L"Beenden", L"Esci" },
     [S_BAD_TIME] = { L"Times go as HH:MM, in 24-hour format.", L"Las horas van como HH:MM, en formato de 24 horas.",

@@ -5,7 +5,7 @@
 Alterna el modo claro y oscuro de Windows 10/11. Es un único ejecutable nativo en C y Win32, de unos 110 KB,
 sin instalador ni dependencias, que vive en la bandeja del sistema.
 
-- Cambio manual con Ctrl+Alt+T, desde el icono de la bandeja o con `duskswitch.exe /toggle`.
+- Cambio manual desde el icono de la bandeja o con `duskswitch.exe /toggle`.
 - Horario fijo, por ejemplo claro a las 07:00 y oscuro a las 19:00.
 - Amanecer y atardecer, calculados en el propio equipo con el algoritmo de NOAA, a partir de un catálogo de
   unas 330 ciudades o de coordenadas escritas a mano. No se envía nada por la red. Los nombres de ciudades y

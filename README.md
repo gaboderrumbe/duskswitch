@@ -5,7 +5,7 @@
 Switches Windows 10/11 between light and dark mode. A single native executable written in C with plain
 Win32, about 110 KB, with no installer and no dependencies. It lives in the notification area.
 
-- Switch by hand with Ctrl+Alt+T, from the tray icon, or with `duskswitch.exe /toggle`.
+- Switch by hand from the tray icon or with `duskswitch.exe /toggle`.
 - Fixed schedule, for example light at 07:00 and dark at 19:00.
 - Sunrise and sunset, computed locally with the NOAA algorithm from a built-in catalog of about 330 cities
   or from coordinates typed by hand. Nothing is sent over the network. City and country names follow the

@@ -21,7 +21,6 @@
 #define RUN_KEY L"Software\\Microsoft\\Windows\\CurrentVersion\\Run"
 #define WM_TRAY (WM_APP + 1)
 #define WM_SHOW (WM_APP + 2)
-#define HOTKEY 1
 #define CLOCK_TIMER 1
 
 enum {
@@ -511,9 +510,6 @@ static LRESULT CALLBACK window_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
     case WM_TIMECHANGE:
         check_schedule();
         break;
-    case WM_HOTKEY:
-        set_theme(!is_light());
-        return 0;
     case WM_TRAY:
         if (lp == WM_LBUTTONUP)
             show();
@@ -598,12 +594,11 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE prev, PWSTR args, int show_cmd)
     tray.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     tray.uCallbackMessage = WM_TRAY;
     tray.hIcon = is_light() ? tray_light : tray_dark;
-    lstrcpyW(tray.szTip, APP L" (Ctrl+Alt+T)");
+    lstrcpyW(tray.szTip, APP);
     Shell_NotifyIconW(NIM_ADD, &tray);
     taskbar_created = RegisterWindowMessageW(L"TaskbarCreated");
     update_icons();
 
-    RegisterHotKey(window, HOTKEY, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'T');
     SetTimer(window, CLOCK_TIMER, 15000, NULL);
     check_schedule();
     if (!hidden)
