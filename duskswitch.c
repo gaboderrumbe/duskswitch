@@ -22,6 +22,7 @@
 #define WM_TRAY (WM_APP + 1)
 #define WM_SHOW (WM_APP + 2)
 #define CLOCK_TIMER 1
+#define MINUTE 600000000ULL /* in FILETIME units */
 
 enum {
     ID_MANUAL = 100, ID_FIXED, ID_SUN, ID_LIGHT_AT, ID_DARK_AT, ID_CITY, ID_LAT, ID_LON,
@@ -41,6 +42,7 @@ static int light_at = 7 * 60, dark_at = 19 * 60;
 static double lat, lon;
 static int have_place;
 static int wanted_before = -1; /* the schedule only acts on transitions */
+static ULONGLONG tip_until;    /* UTC FILETIME at which the tray tooltip goes stale */
 static int typed_before;       /* for city autocompletion */
 static int alias_hit = -1;
 
@@ -114,23 +116,81 @@ static void store(const WCHAR *key, const WCHAR *value)
 
 /* ---------- schedule ---------- */
 
-/* 1 light, 0 dark, -1 no schedule */
-static int wanted_theme(void)
+static ULONGLONG now_utc(void)
+{
+    FILETIME ft;
+    GetSystemTimeAsFileTime(&ft);
+    return ((ULONGLONG)ft.dwHighDateTime << 32) | ft.dwLowDateTime;
+}
+
+static void to_local(ULONGLONG t, SYSTEMTIME *local)
+{
+    FILETIME ft = { (DWORD)t, (DWORD)(t >> 32) };
+    SYSTEMTIME u;
+    FileTimeToSystemTime(&ft, &u);
+    SystemTimeToTzSpecificLocalTime(NULL, &u, local);
+}
+
+/* Theme the schedule wants at a UTC FILETIME: 1 light, 0 dark, -1 no schedule. */
+static int wanted_at(ULONGLONG t)
 {
     if (mode == ID_FIXED) {
         SYSTEMTIME l;
-        GetLocalTime(&l);
+        to_local(t, &l);
         int m = l.wHour * 60 + l.wMinute;
         if (light_at <= dark_at)
             return m >= light_at && m < dark_at;
         return m >= light_at || m < dark_at;
     }
     if (mode == ID_SUN && have_place) {
+        FILETIME ft = { (DWORD)t, (DWORD)(t >> 32) };
         SYSTEMTIME u;
-        GetSystemTime(&u);
+        FileTimeToSystemTime(&ft, &u);
         return is_daytime(&u, lat, lon);
     }
     return -1;
+}
+
+static int wanted_theme(void)
+{
+    return wanted_at(now_utc());
+}
+
+/* The tooltip names the next scheduled change, searched minute by minute over the next 24 hours,
+ * so it covers both modes and the days without sunrise or sunset. Searching only when the shown
+ * change has passed keeps the timer cheap. */
+static void update_tip(void)
+{
+    ULONGLONG now = now_utc();
+    if (now < tip_until)
+        return;
+    WCHAR tip[ARRAYSIZE(tray.szTip)];
+    lstrcpyW(tip, APP);
+    tip_until = now + 60 * MINUTE; /* nothing ahead: look again in an hour */
+    int w = wanted_at(now);
+    if (w >= 0) {
+        ULONGLONG t = now - now % MINUTE;
+        for (int i = 0; i < 1440; i++) {
+            t += MINUTE;
+            int next = wanted_at(t);
+            if (next != w) {
+                SYSTEMTIME l;
+                to_local(t, &l);
+                swprintf(tip + lstrlenW(tip), ARRAYSIZE(tip) - lstrlenW(tip), L"\n%ls %02d:%02d",
+                         tr(next ? S_LIGHT_AT : S_DARK_AT), l.wHour, l.wMinute);
+                tip_until = t;
+                break;
+            }
+        }
+    }
+    lstrcpyW(tray.szTip, tip);
+    Shell_NotifyIconW(NIM_MODIFY, &tray);
+}
+
+static void refresh_tip(void)
+{
+    tip_until = 0;
+    update_tip();
 }
 
 static void update_status(void)
@@ -435,6 +495,7 @@ static void save(void)
 
     wanted_before = -1;
     check_schedule();
+    refresh_tip();
     update_status();
 }
 
@@ -496,6 +557,7 @@ static LRESULT CALLBACK window_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
         return 0;
     case WM_TIMER:
         check_schedule();
+        update_tip();
         if (IsWindowVisible(w))
             update_status();
         return 0;
@@ -509,6 +571,7 @@ static LRESULT CALLBACK window_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
     case WM_POWERBROADCAST:
     case WM_TIMECHANGE:
         check_schedule();
+        refresh_tip();
         break;
     case WM_TRAY:
         if (lp == WM_LBUTTONUP)
@@ -598,6 +661,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE prev, PWSTR args, int show_cmd)
     Shell_NotifyIconW(NIM_ADD, &tray);
     taskbar_created = RegisterWindowMessageW(L"TaskbarCreated");
     update_icons();
+    update_tip();
 
     SetTimer(window, CLOCK_TIMER, 15000, NULL);
     check_schedule();

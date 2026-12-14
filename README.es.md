@@ -11,7 +11,8 @@ sin instalador ni dependencias, que vive en la bandeja del sistema.
   unas 330 ciudades o de coordenadas escritas a mano. No se envía nada por la red. Los nombres de ciudades y
   países siguen el idioma de la interfaz, y la búsqueda encuentra una ciudad por su nombre en cualquiera de
   los idiomas disponibles, sin importar mayúsculas ni tildes.
-- El icono de la bandeja muestra el tema actual.
+- El icono de la bandeja muestra el tema actual, y su descripción emergente la hora del próximo cambio
+  programado.
 - Interfaz en inglés, español, portugués, francés, alemán e italiano, según el idioma de Windows.
 
 ## Uso

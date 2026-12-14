@@ -11,7 +11,7 @@ Win32, about 110 KB, with no installer and no dependencies. It lives in the noti
   or from coordinates typed by hand. Nothing is sent over the network. City and country names follow the
   interface language, and search finds a city by its name in any of the supported languages, ignoring case
   and accents.
-- The tray icon shows the current theme.
+- The tray icon shows the current theme, and its tooltip the time of the next scheduled change.
 - Interface in English, Spanish, Portuguese, French, German and Italian, following the Windows display
   language.
 
